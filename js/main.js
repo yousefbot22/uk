@@ -146,6 +146,7 @@
   var lastFocused = null;
 
   function openLightbox(i) {
+    if (!galleryItems.length || !lightbox || !lbImg || !lbClose) return;
     lbIndex = (i + galleryItems.length) % galleryItems.length;
     var item = galleryItems[lbIndex];
     var img = item.querySelector("img");
@@ -168,14 +169,16 @@
   galleryItems.forEach(function (item, i) {
     item.addEventListener("click", function () { lastFocused = item; openLightbox(i); });
   });
-  lbClose.addEventListener("click", closeLightbox);
-  lbPrev.addEventListener("click", function () { step(-1); });
-  lbNext.addEventListener("click", function () { step(1); });
-  lightbox.addEventListener("click", function (e) {
-    if (e.target === lightbox) closeLightbox();
-  });
+  if (lbClose && lbPrev && lbNext && lightbox) {
+    lbClose.addEventListener("click", closeLightbox);
+    lbPrev.addEventListener("click", function () { step(-1); });
+    lbNext.addEventListener("click", function () { step(1); });
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
   document.addEventListener("keydown", function (e) {
-    if (!lightbox.classList.contains("is-open")) return;
+    if (!lightbox || !lightbox.classList.contains("is-open")) return;
     if (e.key === "Escape") closeLightbox();
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
